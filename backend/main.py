@@ -1,3 +1,4 @@
+import logging
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
@@ -85,7 +86,8 @@ def get_subjects():
         return subjects_by_grade
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error loading subjects: {str(e)}")
+        logging.getLogger(__name__).exception("Error loading subjects")
+        raise HTTPException(status_code=500, detail="Error loading subjects")
 
 
 @app.get("/curriculum/{grade}/{subject}/topics")
@@ -152,7 +154,8 @@ def get_topics(grade: str, subject: str):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error extracting topics: {str(e)}")
+        logging.getLogger(__name__).exception("Error extracting topics")
+        raise HTTPException(status_code=500, detail="Error extracting topics")
 
 
 @app.post("/curriculum")
@@ -174,7 +177,8 @@ def get_curriculum_topic_data(req: CurriculumRequest):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error retrieving curriculum data: {str(e)}")
+        logging.getLogger(__name__).exception("Error retrieving curriculum data")
+        raise HTTPException(status_code=500, detail="Error retrieving curriculum data")
 
 
 @app.post("/generate-plan")
@@ -224,7 +228,8 @@ def generate_plan(req: LessonRequest):
         if "error" in result_data:
             error_message = result_data["error"]
             print(f"❌ Error in result data: {error_message}")
-            raise HTTPException(status_code=500, detail=f"LLM Processing Error: {error_message}")
+            logging.getLogger(__name__).exception("LLM Processing Error")
+            raise HTTPException(status_code=500, detail="LLM Processing Error")
             
         # 3. CORRECT RETURN STRUCTURE: Align keys with Streamlit's expectation
         final_response = {
@@ -242,7 +247,8 @@ def generate_plan(req: LessonRequest):
         print(f"💥 Unexpected exception in generate_plan: {type(e).__name__}: {str(e)}")
         import traceback
         print(f"📍 Full traceback: {traceback.format_exc()}")
-        raise HTTPException(status_code=500, detail=f"Error generating lesson plan: {str(e)}")
+        logging.getLogger(__name__).exception("Error generating lesson plan")
+        raise HTTPException(status_code=500, detail="Error generating lesson plan")
 
 # Additional utility endpoints
 @app.get("/curriculum/grades")
@@ -265,7 +271,8 @@ def get_grades():
         }
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error loading grades: {str(e)}")
+        logging.getLogger(__name__).exception("Error loading grades")
+        raise HTTPException(status_code=500, detail="Error loading grades")
 
 
 @app.get("/curriculum/{grade}/subjects")  
@@ -298,4 +305,5 @@ def get_subjects_for_grade(grade: str):
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error loading subjects: {str(e)}")
+        logging.getLogger(__name__).exception("Error loading subjects")
+        raise HTTPException(status_code=500, detail="Error loading subjects")
