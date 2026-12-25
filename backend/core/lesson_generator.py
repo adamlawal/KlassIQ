@@ -21,8 +21,7 @@ import re # Keep regex for robust JSON parsing
 
 # --- Configuration & Initialization ---
 
-# Environment variables - hardcoded for deployment stability
-GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', "key")
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 LLM_MODEL = 'gemini-2.0-flash'  # Use latest stable flash model
 
 # Initialize Gemini Client (will be set when API key is available)
@@ -33,7 +32,6 @@ def _ensure_client():
     global CLIENT
     print(f"🔑 _ensure_client called, CLIENT is: {CLIENT}")
     if CLIENT is None:
-        print(f"🔐 API key check: {GEMINI_API_KEY[:10]}..." if GEMINI_API_KEY else "❌ No API key")
         if not GEMINI_API_KEY:
             print(f"❌ GEMINI_API_KEY is missing!")
             raise ValueError(
