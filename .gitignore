@@ -69,3 +69,6 @@ logs/
 
 # Cache files
 tmp_cache/
+.venv/
+.ipynb_checkpoints/
+*.tsbuildinfo
